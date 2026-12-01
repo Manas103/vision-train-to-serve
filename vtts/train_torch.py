@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import time
 from pathlib import Path
@@ -26,6 +25,7 @@ from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import DataLoader, DistributedSampler
 
 from . import data, models_torch, torch_data
+from .schedule import lr_at
 
 
 def parse_args(argv=None):
@@ -46,13 +46,6 @@ def parse_args(argv=None):
     ap.add_argument("--max-steps", type=int, default=0, help="stop early (smoke tests)")
     ap.add_argument("--train-limit", type=int, default=0, help="use only the first N training images")
     return ap.parse_args(argv)
-
-
-def lr_at(step: int, total: int, warmup: int, peak: float) -> float:
-    if step < warmup:
-        return peak * (step + 1) / warmup
-    p = (step - warmup) / max(1, total - warmup)
-    return peak * 0.5 * (1 + math.cos(math.pi * p))
 
 
 def setup_dist(cpu: bool):
