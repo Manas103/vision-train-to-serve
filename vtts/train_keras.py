@@ -92,6 +92,8 @@ def main(argv=None):
     test_y = cache.val_y[test_idx]
     with tf.device("/CPU:0"):
         images = tf.convert_to_tensor(tx)
+    cache_size = tx.shape[1]
+    del tx  # the tensor holds its own copy; keep host memory to one
     labels = ty.astype(np.int32)
 
     model = models_keras.build()
@@ -118,7 +120,7 @@ def main(argv=None):
         return model(tf.cast(xb, tf.float32) / 255.0, training=False)
 
     def evaluate():
-        logits = np.concatenate([infer(test_x[i:i + 500]).numpy() for i in range(0, len(test_x), 500)])
+        logits = np.concatenate([infer(test_x[i:i + 250]).numpy() for i in range(0, len(test_x), 250)])
         return float((logits.argmax(1) == test_y).mean())
 
     steps_per_epoch = len(labels) // a.batch_size
@@ -131,7 +133,7 @@ def main(argv=None):
     log, step, t_train = [], 0, 0.0
     lr_var = opt.inner_optimizer.learning_rate if amp else opt.learning_rate
     for epoch in range(a.epochs):
-        ds = make_dataset(images, labels, epoch_plan(len(labels), tx.shape[1], a.seed, epoch), a.batch_size)
+        ds = make_dataset(images, labels, epoch_plan(len(labels), cache_size, a.seed, epoch), a.batch_size)
         t0, seen, loss_sum = time.perf_counter(), 0, tf.zeros(())
         for xb, yb in ds:
             lr_var.assign(lr_at(step, total, warmup, a.lr))

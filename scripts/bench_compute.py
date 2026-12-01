@@ -1,7 +1,8 @@
 """GPU training-step throughput with no input pipeline, PyTorch vs Keras, same model and batch.
 
     python -m scripts.bench_compute torch      (PyTorch env)
-    python -m scripts.bench_compute keras      (TF env; runs without and with XLA)
+    python -m scripts.bench_compute keras [--xla]  (TF env)
+    python -m scripts.bench_compute torch-input / keras-input   (input pipeline alone, no model)
 
 A device-resident uint8 batch of 128 at 128 px, fp16 mixed precision, SGD with Nesterov
 momentum; 20 warm-up steps, then 5 repeats of 50 timed steps (median reported). Separates
@@ -99,8 +100,55 @@ def bench_keras(xla: bool):
           f"{BS * STEPS / np.median(ts):.0f} images/s (repeats: {', '.join(f'{BS * STEPS / t:.0f}' for t in ts)})")
 
 
+def bench_torch_input(workers=4):
+    import torch
+    from torch.utils.data import DataLoader, RandomSampler
+
+    from vtts import data, torch_data
+
+    c = data.load_cache(data.default_data_dir() / "cache")
+    ds = torch_data.CachedTrain(c.train_x, c.train_y, 0)
+    s = torch_data.EpochSampler(RandomSampler(ds, generator=torch.Generator().manual_seed(0)), len(ds))
+    dl = DataLoader(ds, batch_size=BS, sampler=s, num_workers=workers, persistent_workers=True, drop_last=True)
+    for epoch in range(2):  # epoch 0 starts the workers; time epoch 1
+        s.set_epoch(epoch)
+        t0 = time.perf_counter()
+        n = sum(len(y) for _, y in dl)
+        dt = time.perf_counter() - t0
+    print(f"pytorch DataLoader, {workers} worker processes, cache + random resized crop + flip: "
+          f"{n / dt:.0f} images/s (one epoch, no model)")
+
+
+def bench_keras_input():
+    os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
+    import tensorflow as tf
+
+    from vtts import data
+    from vtts.train_keras import epoch_plan, make_dataset
+
+    c = data.load_cache(data.default_data_dir() / "cache")
+    with tf.device("/CPU:0"):
+        images = tf.convert_to_tensor(np.asarray(c.train_x))
+    labels = c.train_y.astype(np.int32)
+    t0 = time.perf_counter()
+    plan = epoch_plan(len(labels), images.shape[1], 0, 1)
+    t_plan = time.perf_counter() - t0
+    ds = make_dataset(images, labels, plan, BS)
+    t0 = time.perf_counter()
+    n = sum(int(x.shape[0]) for x, _ in ds)
+    dt = time.perf_counter() - t0
+    print(f"tf.data map (num_parallel_calls=4), cache + random resized crop + flip: {n / dt:.0f} images/s "
+          f"(one epoch, no model; building the epoch's crop plan in Python took {t_plan:.2f} s more)")
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "torch":
+    mode = sys.argv[1]
+    if mode == "torch":
         bench_torch()
+    elif mode == "torch-input":
+        bench_torch_input()
+    elif mode == "keras-input":
+        bench_keras_input()
     else:
         bench_keras(xla="--xla" in sys.argv)

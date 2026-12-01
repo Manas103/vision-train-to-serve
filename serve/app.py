@@ -113,6 +113,6 @@ async def predict(request: Request):
         raise HTTPException(413, "image larger than 10 MiB")
     # ONNX Runtime releases the GIL, so inference in worker threads lets one process serve
     # requests in parallel without blocking the event loop. The limiter caps how many run at
-    # once (INFER_SLOTS x ORT_THREADS should match the CPUs); unbounded, 16 concurrent
-    # requests oversubscribed 4 CPUs and throughput halved (docs/findings/).
+    # once, so INFER_SLOTS x ORT_THREADS can be matched to the CPUs instead of letting every
+    # waiting request start its own multi-threaded inference.
     return await anyio.to_thread.run_sync(model().predict, raw, limiter=_limiter())
