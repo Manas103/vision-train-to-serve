@@ -28,7 +28,9 @@ from . import data, models_keras  # noqa: E402
 from .schedule import lr_at  # noqa: E402
 
 
-def limit_gpu_memory(mib: int = 6144):
+def limit_gpu_memory(mib: int | None = None):
+    """Cap TensorFlow's GPU memory (by default it reserves nearly all of it); VTTS_TF_MEM_MIB."""
+    mib = mib or int(os.environ.get("VTTS_TF_MEM_MIB", "6144"))
     for gpu in tf.config.list_physical_devices("GPU"):
         tf.config.set_logical_device_configuration(gpu, [tf.config.LogicalDeviceConfiguration(memory_limit=mib)])
 
@@ -111,8 +113,12 @@ def main(argv=None):
         opt.apply(grads, wvars)  # LossScaleOptimizer unscales, and skips the step on inf/nan
         return loss
 
+    @tf.function
+    def infer(xb):
+        return model(tf.cast(xb, tf.float32) / 255.0, training=False)
+
     def evaluate():
-        logits = model.predict(test_x.astype(np.float32) / 255.0, batch_size=500, verbose=0)
+        logits = np.concatenate([infer(test_x[i:i + 500]).numpy() for i in range(0, len(test_x), 500)])
         return float((logits.argmax(1) == test_y).mean())
 
     steps_per_epoch = len(labels) // a.batch_size

@@ -1,0 +1,120 @@
+# Robustness, main comparison: 2 models x 5 seeds x 4 methods; test set of 3625 images; mean over seeds, 95% t interval (4 df)
+
+## Headline accuracy (%)
+model       method                      clean   severity 5 (12)       all 60 sets
+scratch     none                 87.0 +/- 0.4      38.0 +/- 0.8      58.6 +/- 0.6
+scratch     bn                   86.3 +/- 0.6      68.2 +/- 0.3      77.8 +/- 0.1
+scratch     tent                 86.4 +/- 0.4      70.2 +/- 0.3      78.9 +/- 0.2
+scratch     fewshot              84.5 +/- 0.8      66.0 +/- 0.4      75.4 +/- 0.4
+pretrained  none                 96.4 +/- 0.0      49.7 +/- 0.5      70.0 +/- 0.3
+pretrained  bn                   95.6 +/- 0.3      78.9 +/- 0.5      88.1 +/- 0.2
+pretrained  tent                 95.2 +/- 0.3      82.9 +/- 0.2      89.7 +/- 0.1
+pretrained  fewshot              95.5 +/- 0.3      81.3 +/- 0.4      89.0 +/- 0.2
+
+## By severity, mean of 12 corruptions (%)
+model       method                 severity 1        severity 2        severity 3        severity 4        severity 5
+scratch     none                 78.7 +/- 0.4      69.5 +/- 0.8      59.9 +/- 1.1      47.0 +/- 0.8      38.0 +/- 0.8
+scratch     bn                   84.2 +/- 0.4      82.0 +/- 0.3      79.6 +/- 0.2      75.0 +/- 0.1      68.2 +/- 0.3
+scratch     tent                 84.5 +/- 0.4      82.7 +/- 0.3      80.6 +/- 0.3      76.4 +/- 0.2      70.2 +/- 0.3
+scratch     fewshot              82.0 +/- 0.5      79.8 +/- 0.5      77.1 +/- 0.5      72.2 +/- 0.8      66.0 +/- 0.4
+pretrained  none                 89.2 +/- 0.5      81.3 +/- 0.8      70.7 +/- 0.8      59.3 +/- 0.5      49.7 +/- 0.5
+pretrained  bn                   93.9 +/- 0.2      92.1 +/- 0.1      90.1 +/- 0.2      85.5 +/- 0.3      78.9 +/- 0.5
+pretrained  tent                 93.9 +/- 0.2      92.6 +/- 0.2      91.1 +/- 0.2      88.0 +/- 0.2      82.9 +/- 0.2
+pretrained  fewshot              93.8 +/- 0.5      92.5 +/- 0.3      90.7 +/- 0.3      86.8 +/- 0.2      81.3 +/- 0.4
+
+## By family at severity 5 (%)
+model       method                      noise              blur           weather           digital
+scratch     none                 17.2 +/- 2.5      56.7 +/- 1.0      30.8 +/- 0.5      47.4 +/- 1.7
+scratch     bn                   67.3 +/- 0.5      74.8 +/- 0.7      66.1 +/- 0.4      64.5 +/- 0.8
+scratch     tent                 70.1 +/- 0.3      76.5 +/- 0.8      68.8 +/- 0.2      65.1 +/- 0.9
+scratch     fewshot              66.3 +/- 1.4      72.5 +/- 0.7      65.4 +/- 0.5      59.9 +/- 0.5
+pretrained  none                 12.3 +/- 2.4      75.0 +/- 0.9      60.8 +/- 1.2      50.7 +/- 1.0
+pretrained  bn                   65.0 +/- 0.5      86.1 +/- 0.6      81.0 +/- 0.6      83.6 +/- 0.8
+pretrained  tent                 72.5 +/- 0.4      88.4 +/- 0.5      84.3 +/- 0.5      86.6 +/- 0.4
+pretrained  fewshot              73.6 +/- 1.2      86.1 +/- 1.2      83.3 +/- 0.4      82.2 +/- 1.4
+
+## Paired differences (percentage points, second minus first)
+scratch     clean             bn - none      -0.66 +/- 0.59  p=0.036  bn better in 0/5 seeds
+scratch     clean           tent - bn        +0.11 +/- 0.39  p=0.47  tent better in 2/5 seeds
+scratch     clean           tent - none      -0.55 +/- 0.51  p=0.04  tent better in 0/5 seeds
+scratch     clean        fewshot - tent      -1.95 +/- 0.86  p=0.0032  fewshot better in 0/5 seeds
+scratch     clean        fewshot - none      -2.50 +/- 0.87  p=0.0013  fewshot better in 0/5 seeds
+scratch     severity 5        bn - none     +30.16 +/- 0.92  p=8.8e-08  bn better in 5/5 seeds
+scratch     severity 5      tent - bn        +1.96 +/- 0.16  p=4.7e-06  tent better in 5/5 seeds
+scratch     severity 5      tent - none     +32.12 +/- 0.98  p=8.6e-08  tent better in 5/5 seeds
+scratch     severity 5   fewshot - tent      -4.14 +/- 0.46  p=1.5e-05  fewshot better in 0/5 seeds
+scratch     severity 5   fewshot - none     +27.98 +/- 1.08  p=2.3e-07  fewshot better in 5/5 seeds
+scratch     all 60            bn - none     +19.15 +/- 0.53  p=6.1e-08  bn better in 5/5 seeds
+scratch     all 60          tent - bn        +1.07 +/- 0.15  p=3.3e-05  tent better in 5/5 seeds
+scratch     all 60          tent - none     +20.23 +/- 0.66  p=1.1e-07  tent better in 5/5 seeds
+scratch     all 60       fewshot - tent      -3.44 +/- 0.49  p=4e-05  fewshot better in 0/5 seeds
+scratch     all 60       fewshot - none     +16.78 +/- 0.67  p=2.6e-07  fewshot better in 5/5 seeds
+scratch     sev5 noise         bn - none     +50.10 +/- 2.60  bn better in 5/5 seeds
+scratch     sev5 blur          bn - none     +18.12 +/- 1.54  bn better in 5/5 seeds
+scratch     sev5 weather       bn - none     +35.31 +/- 0.50  bn better in 5/5 seeds
+scratch     sev5 digital       bn - none     +17.14 +/- 1.05  bn better in 5/5 seeds
+pretrained  clean             bn - none      -0.74 +/- 0.25  p=0.0012  bn better in 0/5 seeds
+pretrained  clean           tent - bn        -0.38 +/- 0.25  p=0.014  tent better in 0/5 seeds
+pretrained  clean           tent - none      -1.12 +/- 0.29  p=0.00043  tent better in 0/5 seeds
+pretrained  clean        fewshot - tent      +0.24 +/- 0.46  p=0.22  fewshot better in 4/5 seeds
+pretrained  clean        fewshot - none      -0.88 +/- 0.36  p=0.0024  fewshot better in 0/5 seeds
+pretrained  severity 5        bn - none     +29.25 +/- 0.76  p=4.6e-08  bn better in 5/5 seeds
+pretrained  severity 5      tent - bn        +3.99 +/- 0.22  p=8.6e-07  tent better in 5/5 seeds
+pretrained  severity 5      tent - none     +33.24 +/- 0.62  p=1.2e-08  tent better in 5/5 seeds
+pretrained  severity 5   fewshot - tent      -1.63 +/- 0.46  p=0.00063  fewshot better in 0/5 seeds
+pretrained  severity 5   fewshot - none     +31.62 +/- 0.76  p=3.3e-08  fewshot better in 5/5 seeds
+pretrained  all 60            bn - none     +18.07 +/- 0.54  p=8.2e-08  bn better in 5/5 seeds
+pretrained  all 60          tent - bn        +1.60 +/- 0.16  p=9.6e-06  tent better in 5/5 seeds
+pretrained  all 60          tent - none     +19.67 +/- 0.45  p=2.7e-08  tent better in 5/5 seeds
+pretrained  all 60       fewshot - tent      -0.68 +/- 0.27  p=0.0022  fewshot better in 0/5 seeds
+pretrained  all 60       fewshot - none     +18.99 +/- 0.50  p=4.7e-08  fewshot better in 5/5 seeds
+pretrained  sev5 noise         bn - none     +52.78 +/- 2.14  bn better in 5/5 seeds
+pretrained  sev5 blur          bn - none     +11.11 +/- 1.33  bn better in 5/5 seeds
+pretrained  sev5 weather       bn - none     +20.20 +/- 1.32  bn better in 5/5 seeds
+pretrained  sev5 digital       bn - none     +32.93 +/- 1.05  bn better in 5/5 seeds
+
+## Pretrained minus scratch (unpaired: different source models), points
+none     clean       pretrained 96.4 +/- 0.0  scratch 87.0 +/- 0.4  gap +9.4
+none     severity 5  pretrained 49.7 +/- 0.5  scratch 38.0 +/- 0.8  gap +11.6
+bn       clean       pretrained 95.6 +/- 0.3  scratch 86.3 +/- 0.6  gap +9.3
+bn       severity 5  pretrained 78.9 +/- 0.5  scratch 68.2 +/- 0.3  gap +10.7
+tent     clean       pretrained 95.2 +/- 0.3  scratch 86.4 +/- 0.4  gap +8.8
+tent     severity 5  pretrained 82.9 +/- 0.2  scratch 70.2 +/- 0.3  gap +12.8
+fewshot  clean       pretrained 95.5 +/- 0.3  scratch 84.5 +/- 0.8  gap +11.0
+fewshot  severity 5  pretrained 81.3 +/- 0.4  scratch 66.0 +/- 0.4  gap +15.3
+gain of bn   over none, severity 5: scratch +30.16  pretrained +29.25
+gain of tent over none, severity 5: scratch +32.12  pretrained +33.24
+gain of bn   over none, all 60    : scratch +19.15  pretrained +18.07
+gain of tent over none, all 60    : scratch +20.23  pretrained +19.67
+drop from clean to severity 5 without adaptation: scratch 49.0 points, pretrained 46.7 points
+
+## Per corruption at severity 5 (%), mean over seeds
+model       method     gaussian_n shot_noise impulse_no defocus_bl motion_blu  zoom_blur       snow        fog brightness   contrast   pixelate       jpeg
+scratch     none             17.5       17.4       16.8       36.9       61.7       71.5       19.1       15.0       58.4       13.0       47.4       81.7
+scratch     bn               67.7       67.3       67.0       71.6       74.9       77.8       61.7       59.0       77.6       34.2       77.9       81.4
+scratch     tent             70.3       70.1       70.0       74.7       75.6       79.1       64.7       62.9       78.9       34.0       79.6       81.8
+scratch     fewshot          65.8       66.3       67.0       67.2       73.8       76.4       62.8       57.7       75.6       25.5       75.4       78.7
+pretrained  none             12.2       12.7       11.9       70.0       76.9       78.1       53.5       42.0       86.8       25.6       48.3       78.1
+pretrained  bn               65.0       66.6       63.5       81.9       86.9       89.5       77.5       73.1       92.3       80.8       85.1       84.8
+pretrained  tent             72.2       74.0       71.2       85.8       88.6       90.7       82.0       78.5       92.4       84.0       88.1       87.5
+pretrained  fewshot          72.8       74.8       73.0       81.6       87.2       89.7       81.8       75.5       92.5       73.1       86.7       86.8
+
+# Ablations: scratch model, seeds [0, 1, 2], severity 5, mean of 12 corruptions (rows without brackets are the main-run settings for the same seeds)
+none                     38.0 +/- 2.4   clean 86.8 +/- 0.2
+bn                       68.4 +/- 0.4   clean 86.4 +/- 0.9
+bn[bs=8]                 61.5 +/- 0.8   clean 78.3 +/- 1.0
+bn[bs=16]                65.0 +/- 1.1   clean 82.8 +/- 0.8
+bn[bs=256]               69.2 +/- 0.4   clean 87.3 +/- 0.3
+bn[sorted]               18.0 +/- 0.2   clean 20.9 +/- 0.5
+tent                     70.3 +/- 0.6   clean 86.5 +/- 0.5
+tent[lr=0.0001]          68.8 +/- 0.4   clean 86.4 +/- 0.6
+tent[lr=0.01]            55.9 +/- 1.3   clean 77.3 +/- 3.0
+tent[sorted]             17.3 +/- 0.5   clean 20.3 +/- 1.0
+fewshot                  65.9 +/- 1.0   clean 84.6 +/- 1.9
+fewshot[k=1]            52.8 +/- 14.7   clean 79.2 +/- 26.2
+fewshot[k=5]             63.2 +/- 0.8   clean 82.9 +/- 0.7
+fewshot[k=20]            68.5 +/- 0.8   clean 84.5 +/- 1.0
+fewshot[k=1,head]        41.9 +/- 1.5   clean 86.6 +/- 0.4
+fewshot[k=5,head]        42.0 +/- 0.7   clean 86.7 +/- 0.3
+fewshot[k=10,head]       42.0 +/- 0.7   clean 86.8 +/- 0.3
+fewshot[k=20,head]       42.0 +/- 0.7   clean 86.8 +/- 0.2

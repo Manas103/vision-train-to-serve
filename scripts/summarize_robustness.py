@@ -111,7 +111,11 @@ def main():
     if a.ablations:
         ab = load(a.ablations)
         aseeds = sorted({k[1] for k in ab})
-        variants = sorted({k[2] for k in ab}, key=lambda v: (v.split("[")[0], v))
+        def order(v):  # method, then the numeric setting (8 before 16), head-only after all-weights
+            import re
+            num = re.findall(r"=([0-9.e-]+)", v)
+            return (v.split("[")[0], "head" in v, "sorted" in v, float(num[0]) if num else 0.0)
+        variants = sorted({k[2] for k in ab}, key=order)
         merged = {**acc, **ab}
         print(f"\n# Ablations: scratch model, seeds {aseeds}, severity 5, mean of 12 corruptions "
               f"(rows without brackets are the main-run settings for the same seeds)")

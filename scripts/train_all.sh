@@ -12,8 +12,8 @@ LOGS=${LOGS:-docs/training}
 mkdir -p "$LOGS"
 for s in $SEEDS; do
   $TORCHRUN --standalone --nproc_per_node=1 -m vtts.train_torch --seed "$s" --epochs 60 \
-    --out "$RUNS/scratch_s$s" 2>&1 | grep -v -i warning | tee "$LOGS/torch_scratch_s$s.txt"
+    --out "$RUNS/scratch_s$s" 2>&1 | grep --line-buffered -v -i warning | tee "$LOGS/torch_scratch_s$s.txt"
   $TORCHRUN --standalone --nproc_per_node=1 -m vtts.train_torch --seed "$s" --pretrained --epochs 15 \
-    --lr 0.01 --wd 1e-4 --warmup-epochs 1 --out "$RUNS/pretrained_s$s" 2>&1 | grep -v -i warning \
+    --lr 0.01 --wd 1e-4 --warmup-epochs 1 --out "$RUNS/pretrained_s$s" 2>&1 | grep --line-buffered -v -i warning \
     | tee "$LOGS/torch_pretrained_s$s.txt"
 done
