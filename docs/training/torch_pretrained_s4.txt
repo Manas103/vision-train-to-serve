@@ -1,0 +1,17 @@
+world_size=1 device=cuda:0 amp=True pretrained=True seed=4 train=9469 test=3625 steps/epoch=73
+{"epoch": 0, "loss": 1.1126749744154003, "seconds": 4.760129336000318, "images_per_s": 1962.9718733338584}
+{"epoch": 1, "loss": 0.6809623404724957, "seconds": 2.270298638999975, "images_per_s": 4115.7580943253615}
+{"epoch": 2, "loss": 0.6363119883080052, "seconds": 2.2259160040002826, "images_per_s": 4197.822372096487}
+{"epoch": 3, "loss": 0.6158200094144638, "seconds": 2.4277183869999135, "images_per_s": 3848.8813406183313}
+{"epoch": 4, "loss": 0.6031395899106379, "seconds": 2.3965761049998946, "images_per_s": 3898.8955871277917, "test_acc": 0.9575172413793104}
+{"epoch": 5, "loss": 0.5934831279597871, "seconds": 2.2485328879997724, "images_per_s": 4155.598545997761}
+{"epoch": 6, "loss": 0.5783552404952376, "seconds": 2.3207405949997337, "images_per_s": 4026.3009231331484}
+{"epoch": 7, "loss": 0.5729529498374626, "seconds": 2.2380661140000484, "images_per_s": 4175.033052665127}
+{"epoch": 8, "loss": 0.5696415835863924, "seconds": 2.3750101179998637, "images_per_s": 3934.299028531775}
+{"epoch": 9, "loss": 0.5646910471458958, "seconds": 2.242209200999696, "images_per_s": 4167.318551647165, "test_acc": 0.9638620689655173}
+{"epoch": 10, "loss": 0.5620621981686109, "seconds": 2.267046962999757, "images_per_s": 4121.661417916115}
+{"epoch": 11, "loss": 0.5578240172503746, "seconds": 2.2213213479999467, "images_per_s": 4206.505289481522}
+{"epoch": 12, "loss": 0.5579998068613549, "seconds": 2.164774602000307, "images_per_s": 4316.384713385822}
+{"epoch": 13, "loss": 0.5578274138986248, "seconds": 2.2385044080001535, "images_per_s": 4174.215590822888}
+{"epoch": 14, "loss": 0.5567987520400792, "seconds": 2.184496792000118, "images_per_s": 4277.415299586988, "test_acc": 0.9635862068965517}
+SUMMARY {"seed": 4, "pretrained": true, "epochs": 15, "lr": 0.01, "wd": 0.0001, "batch_size": 128, "world_size": 1, "amp": true, "test_acc_fp32": 0.9638620689655173, "test_n": 3625, "train_seconds": 36.58134149999978, "steady_images_per_s": 4161.458548822463, "peak_gpu_mem_mib": 3767.91845703125, "device": "NVIDIA GeForce RTX 4070 SUPER", "torch": "2.6.0+cu124"}
