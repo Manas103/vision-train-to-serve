@@ -1,0 +1,5 @@
+# python -m scripts.bench_compute keras-parts   (TF env, VTTS_TF_MEM_MIB=3584, no XLA)
+# timing: shared GPU; the first repeat of the forward pass ran about 3x faster than the rest (see DESIGN.md)
+keras tf.function forward (training mode): 55.9 ms per batch of 128 (repeats: 19.6, 56.0, 55.9, 55.5, 55.9)
+keras tf.function forward + backward: 132.9 ms per batch of 128 (repeats: 129.3, 132.9, 168.6, 166.0, 126.9)
+keras tf.function full step: 182.7 ms per batch of 128 (repeats: 179.5, 223.0, 182.7, 216.1, 178.2)

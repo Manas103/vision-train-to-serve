@@ -1,0 +1,3 @@
+# python -m scripts.bench_compute torch-input (BENCH_WORKERS=2; training used 4) and keras-input; CPU only, timing
+pytorch DataLoader, 2 worker processes, cache + random resized crop + flip: 4971 images/s (one epoch, no model)
+tf.data map (num_parallel_calls=4), cache + random resized crop + flip: 3658 images/s (one epoch, no model; building the epoch's crop plan in Python took 0.36 s more)

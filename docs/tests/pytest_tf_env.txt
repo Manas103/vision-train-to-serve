@@ -1,0 +1,5 @@
+..ss.                                                                    [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_export.py:27: could not import 'onnx': No module named 'onnx'
+SKIPPED [1] tests/test_export.py:39: could not import 'onnx': No module named 'onnx'
+3 passed, 2 skipped in 14.25s

@@ -76,7 +76,7 @@ def main():
 
     configs = []
     for src in ("jpeg", "cache"):
-        for workers in (0, 4):
+        for workers in (0, 2):  # at most 2 worker processes (shared machine, short on memory)
             configs.append((src, workers))
     tables = {}
     for src, workers in configs:

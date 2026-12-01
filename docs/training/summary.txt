@@ -1,0 +1,6 @@
+# Test accuracy on the 3,625-image split (fp32 evaluation), mean over seeds, 95% t interval
+# images/s and seconds are timings from training runs on a shared GPU (other jobs running)
+PyTorch, from scratch, 60 epochs: seeds [0, 1, 2, 3, 4]  accuracy 86.99 +/- 0.39%  (per seed: 86.84, 86.70, 86.81, 87.48, 87.12)  median training images/s 4134  mean training time 142 s
+PyTorch, ImageNet weights, 15 epochs: seeds [0, 1, 2, 3, 4]  accuracy 96.37 +/- 0.05%  (per seed: 96.33, 96.39, 96.33, 96.41, 96.39)  median training images/s 4161  mean training time 37 s
+Keras, from scratch, 60 epochs: seeds [0, 1, 2]  accuracy 85.72 +/- 0.82%  (per seed: 86.04, 85.38, 85.74)  median training images/s 751  mean training time 816 s
+Keras minus PyTorch, from scratch: -1.27 points (Welch t-test p=0.0054, 3 vs 5 seeds)

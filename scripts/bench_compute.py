@@ -2,6 +2,7 @@
 
     python -m scripts.bench_compute torch      (PyTorch env)
     python -m scripts.bench_compute keras [--xla]  (TF env)
+    python -m scripts.bench_compute keras-parts    (TF env: forward, + backward, + optimizer)
     python -m scripts.bench_compute torch-input / keras-input   (input pipeline alone, no model)
 
 A device-resident uint8 batch of 128 at 128 px, fp16 mixed precision, SGD with Nesterov
@@ -100,7 +101,62 @@ def bench_keras(xla: bool):
           f"{BS * STEPS / np.median(ts):.0f} images/s (repeats: {', '.join(f'{BS * STEPS / t:.0f}' for t in ts)})")
 
 
-def bench_torch_input(workers=4):
+def bench_keras_parts():
+    """Where a Keras training step spends its time without XLA: forward, forward + backward, full step."""
+    os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+    import tensorflow as tf
+
+    import keras
+    from vtts import models_keras
+    from vtts.train_keras import limit_gpu_memory
+
+    limit_gpu_memory()
+    keras.mixed_precision.set_global_policy("mixed_float16")
+    m = models_keras.build()
+    opt = keras.mixed_precision.LossScaleOptimizer(keras.optimizers.SGD(0.01, momentum=0.9, nesterov=True))
+    loss_fn = keras.losses.CategoricalCrossentropy(from_logits=True, label_smoothing=0.1)
+    xb = tf.cast(tf.random.uniform((BS, 128, 128, 3), 0, 256, dtype=tf.int32), tf.uint8)
+    yb = tf.one_hot(tf.random.uniform((BS,), 0, 10, dtype=tf.int32), 10)
+    wv = m.trainable_variables
+
+    @tf.function
+    def fwd():
+        return loss_fn(yb, m(tf.cast(xb, tf.float32) / 255.0, training=True))
+
+    @tf.function
+    def fwd_bwd():
+        with tf.GradientTape() as tape:
+            loss = loss_fn(yb, m(tf.cast(xb, tf.float32) / 255.0, training=True))
+            scaled = opt.scale_loss(loss)
+        g = tape.gradient(scaled, wv)
+        return loss + tf.add_n([tf.reduce_sum(tf.cast(gi, tf.float32)) for gi in g]) * 0
+
+    @tf.function
+    def full():
+        with tf.GradientTape() as tape:
+            loss = loss_fn(yb, m(tf.cast(xb, tf.float32) / 255.0, training=True))
+            scaled = opt.scale_loss(loss)
+        g = tape.gradient(scaled, wv)
+        g = [gi + 5e-4 * tf.cast(v, gi.dtype) for gi, v in zip(g, wv)]
+        opt.apply(g, wv)
+        return loss
+
+    for name, fn in [("forward (training mode)", fwd), ("forward + backward", fwd_bwd), ("full step", full)]:
+        for _ in range(WARM):
+            fn()
+        ts = []
+        for _ in range(REPEATS):
+            float(fn())
+            t0 = time.perf_counter()
+            for _ in range(STEPS):
+                out = fn()
+            float(out)
+            ts.append((time.perf_counter() - t0) / STEPS * 1e3)
+        print(f"keras tf.function {name}: {np.median(ts):.1f} ms per batch of {BS} "
+              f"(repeats: {', '.join(f'{t:.1f}' for t in ts)})")
+
+
+def bench_torch_input(workers=int(os.environ.get("BENCH_WORKERS", "4"))):
     import torch
     from torch.utils.data import DataLoader, RandomSampler
 
@@ -148,6 +204,8 @@ if __name__ == "__main__":
         bench_torch()
     elif mode == "torch-input":
         bench_torch_input()
+    elif mode == "keras-parts":
+        bench_keras_parts()
     elif mode == "keras-input":
         bench_keras_input()
     else:

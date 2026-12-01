@@ -1,0 +1,17 @@
+# python -m scripts.bench_compute torch / keras / keras --xla, interleaved in 3 rounds (one process at a time)
+# timing: RTX 4070 SUPER shared with another project's GPU job for the whole run (utilization and memory after each round shown)
+round 1
+pytorch 2.6.0+cu124 eager, channels_last: 4524 images/s (repeats: 4428, 4524, 4509, 4676, 4780); peak memory 2233 MiB
+keras 3.12.4 / tensorflow 2.18.1, tf.function: 576 images/s (repeats: 576, 577, 576, 578, 570)
+keras 3.12.4 / tensorflow 2.18.1, tf.function + XLA: 2551 images/s (repeats: 2559, 7866, 2536, 2551, 2537)
+28 %, 8961 MiB
+round 2
+pytorch 2.6.0+cu124 eager, channels_last: 5151 images/s (repeats: 4610, 5340, 5151, 5267, 4832); peak memory 2233 MiB
+keras 3.12.4 / tensorflow 2.18.1, tf.function: 732 images/s (repeats: 747, 618, 732, 609, 753)
+keras 3.12.4 / tensorflow 2.18.1, tf.function + XLA: 2630 images/s (repeats: 2601, 7898, 2630, 2628, 2644)
+9 %, 9064 MiB
+round 3
+pytorch 2.6.0+cu124 eager, channels_last: 4725 images/s (repeats: 4725, 4688, 4669, 5148, 4899); peak memory 2233 MiB
+keras 3.12.4 / tensorflow 2.18.1, tf.function: 595 images/s (repeats: 611, 606, 595, 582, 338)
+keras 3.12.4 / tensorflow 2.18.1, tf.function + XLA: 2386 images/s (repeats: 2386, 7876, 6693, 2315, 2054)
+39 %, 10128 MiB

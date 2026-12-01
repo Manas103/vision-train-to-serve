@@ -1,0 +1,22 @@
+ResNet-18, 128 px, batch 128, fp16 autocast, 40 timed steps after 5 warm-up; NVIDIA GeForce RTX 4070 SUPER, torch 2.6.0+cu124
+ceiling: batch already on the GPU                5300 images/s   (  24.2 ms/step)
+decode JPEG each time, workers=0                  300 images/s   ( 426.4 ms/step)
+decode JPEG each time, workers=2                  942 images/s   ( 135.9 ms/step)
+uint8 cache, workers=0                           1545 images/s   (  82.8 ms/step)
+uint8 cache, workers=2                           3507 images/s   (  36.5 ms/step)
+
+== torch.profiler, decode JPEG each time, workers=0 (sorted by CPU time)
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+enumerate(DataLoader)#_SingleProcessDataLoaderIter._...        79.39%       11.415s        92.93%       13.363s     334.075ms            40  
+                          aten::_upsample_bilinear2d_aa         5.88%     845.754ms         6.48%     931.099ms     181.855us          5120  
+                                               aten::to         0.15%      22.267ms         3.73%     536.651ms      29.040us         18480  
+                                         aten::_to_copy         0.39%      56.683ms         3.58%     514.384ms      41.483us         12400  
+                                            aten::copy_         2.28%     327.152ms         2.84%     409.037ms      32.770us         12482  
+                                             aten::item         0.00%     202.121us         1.78%     256.246ms       6.406ms            40  
+                              aten::_local_scalar_dense         0.01%       1.367ms         1.78%     256.044ms       6.401ms            40  
+                                  cudaStreamSynchronize         1.77%     253.828ms         1.77%     253.828ms       6.346ms            40  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 14.379s
+
