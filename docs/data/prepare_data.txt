@@ -1,0 +1,9 @@
+decoded in 6.1 s (timing)
+train images: 9469  val images: 3925
+train per class: [963, 955, 993, 858, 941, 956, 961, 931, 951, 960]
+val per class:   [387, 395, 357, 386, 409, 394, 389, 419, 399, 390]
+val split (seed 0): target pool 300 (30 per class), test 3625
+test per class:  [357, 365, 327, 356, 379, 364, 359, 389, 369, 360]
+cache shapes: train (9469, 144, 144, 3) val (3925, 144, 144, 3) dtype uint8
+sha256 train_x: 325f37d7d5263c5882ebdc9128cf5940661f84f165f883dcde3814a9ef423246
+sha256 val_x: 31112266377f96ea720b42fcc90fc32053fa09741c88401636ed2647959628b0

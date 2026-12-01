@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+/runs/
+/artifacts/
+/repro_out/
+/results/
+*.pt
+*.onnx
+*.tflite
+*.keras
+.terraform/
+.terraform.lock.hcl
+*.tfstate*
