@@ -67,3 +67,11 @@ def test_rejects_garbage_and_empty(client):
     c, _ = client
     assert c.post("/predict", content=b"not an image").status_code == 400
     assert c.post("/predict", content=b"").status_code == 400
+
+
+def test_form_encoded_garbage_is_a_400_not_a_validation_error(client):
+    c, _ = client
+    r = c.post("/predict", content=b"nope", headers={"content-type": "application/x-www-form-urlencoded"})
+    assert r.status_code == 400
+    r = c.post("/predict", files={"other": ("x.jpg", b"abc", "image/jpeg")})
+    assert r.status_code == 400

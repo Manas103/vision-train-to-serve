@@ -12,11 +12,13 @@ import hashlib
 import io
 import os
 import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import numpy as np
-from fastapi import FastAPI, HTTPException, Request, UploadFile
-from PIL import Image, UnidentifiedImageError
+from fastapi import FastAPI, HTTPException, Request
+from starlette.datastructures import UploadFile
+from PIL import UnidentifiedImageError
 
 from vtts import data
 from vtts.export import OnnxRunner
@@ -61,7 +63,6 @@ class Model:
                 "server_ms": round((time.perf_counter() - t0) * 1000, 3)}
 
 
-app = FastAPI(title="vision-train-to-serve")
 _model: Model | None = None
 
 
@@ -72,9 +73,13 @@ def model() -> Model:
     return _model
 
 
-@app.on_event("startup")
-def _load():
-    model()
+@asynccontextmanager
+async def lifespan(_app):
+    model()  # load at start-up, so the first request does not pay for it
+    yield
+
+
+app = FastAPI(title="vision-train-to-serve", lifespan=lifespan)
 
 
 @app.get("/health")
@@ -85,9 +90,14 @@ def health():
 
 
 @app.post("/predict")
-async def predict(request: Request, image: UploadFile | None = None):
-    """Accepts multipart form data with an `image` file, or the raw image bytes as the body."""
-    raw = await image.read() if image is not None else await request.body()
+async def predict(request: Request):
+    """Accepts multipart form data with an `image` file, or the raw image bytes as the body
+    (any other content type is treated as raw bytes)."""
+    if request.headers.get("content-type", "").startswith("multipart/form-data"):
+        part = (await request.form()).get("image")
+        raw = await part.read() if isinstance(part, UploadFile) else b""
+    else:
+        raw = await request.body()
     if not raw:
         raise HTTPException(400, "send an image as multipart field 'image' or as the request body")
     if len(raw) > MAX_BYTES:
