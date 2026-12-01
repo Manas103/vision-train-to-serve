@@ -9,7 +9,7 @@ committed before any corrupted-set evaluation ran.
 
 | | |
 |---|---|
-| GPU | 1x NVIDIA GeForce RTX 4070 SUPER, 12 GB, driver 610.88, shared with other work during every run (another process held 3 to 5 GB and much of the compute at times) |
+| GPU | 1x NVIDIA GeForce RTX 4070 SUPER, 12 GB, driver 610.88, shared with other work during every run (another project's job held 3 to 9 GB and much of the compute at times) |
 | CPU | AMD Ryzen 7 7800X3D, 8 cores / 16 threads; 12 visible to WSL2 |
 | OS | Windows 11, WSL2 Ubuntu 22.04, Python 3.10 |
 | PyTorch side | torch 2.6.0+cu124, torchvision 0.21.0, cuDNN 9.1, onnx 1.23.2, onnxruntime 1.23.2 |
