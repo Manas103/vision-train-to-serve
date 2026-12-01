@@ -6,7 +6,7 @@
 #
 #   AWS=aws scripts/aws_run.sh        (AWS: the aws CLI to use; credentials from `aws login`)
 #
-# Needs: terraform, docker with buildx, python3, artifacts/model.onnx (scripts/fetch_model.sh
+# Needs: terraform, docker (buildx if present), python3, artifacts/model.onnx (scripts/fetch_model.sh
 # or scripts/export_models.py), and the Imagenette JPEGs at $RAW for the remote check.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -50,7 +50,11 @@ export DOCKER_CONFIG
 DOCKER_CONFIG=$(mktemp -d) # the default config may name a credential helper that cannot run here
 [ -d "$HOME/.docker/cli-plugins" ] && ln -s "$HOME/.docker/cli-plugins" "$DOCKER_CONFIG/cli-plugins"
 aws_ ecr get-login-password | docker login --username AWS --password-stdin "${REPO%%/*}" >/dev/null
-docker buildx build -q --provenance=false --platform linux/amd64 --target lambda -t "$REPO:lambda" --load . >/dev/null
+if docker buildx version >/dev/null 2>&1; then
+  docker buildx build -q --provenance=false --platform linux/amd64 --target lambda -t "$REPO:lambda" --load . >/dev/null
+else  # the classic builder writes a Docker v2 manifest, which Lambda accepts (this machine is amd64)
+  docker build -q --target lambda -t "$REPO:lambda" . >/dev/null
+fi
 docker push -q "$REPO:lambda" >/dev/null
 docker image inspect "$REPO:lambda" --format '{{.Size}}' | awk '{printf "image size: %.0f MB\n", $1/1e6}' | tee "$OUT/image.txt"
 
