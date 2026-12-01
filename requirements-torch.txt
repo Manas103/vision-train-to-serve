@@ -1,0 +1,13 @@
+# PyTorch side: training, adaptation, ONNX export, the service and its tests.
+# GPU: pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+# CPU: pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+numpy==1.26.4
+scipy==1.15.3
+pillow==12.3.0
+onnx==1.23.2
+onnxruntime==1.23.2
+fastapi==0.162.5
+uvicorn==0.54.0
+python-multipart==0.0.32
+httpx==0.29.0
+pytest==9.2.0

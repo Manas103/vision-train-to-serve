@@ -51,8 +51,8 @@ def list_split(root: str | Path, split: str) -> list[tuple[str, int]]:
     return out
 
 
-def load_image(path: str | Path, size: int = CACHE_SIZE) -> np.ndarray:
-    """Decode, resize the shorter side to `size` (antialiased bilinear), center crop."""
+def load_image(path, size: int = CACHE_SIZE) -> np.ndarray:
+    """Decode (a path or a file object), resize the shorter side to `size` (antialiased bilinear), center crop."""
     with Image.open(path) as im:
         im = im.convert("RGB")
         w, h = im.size

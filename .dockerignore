@@ -1,0 +1,9 @@
+*
+!requirements-serve.txt
+!vtts/__init__.py
+!vtts/data.py
+!vtts/export.py
+!serve/
+!artifacts/model.onnx
+!artifacts/model_int8.onnx
+**/__pycache__
