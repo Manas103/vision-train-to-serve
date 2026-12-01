@@ -1,0 +1,67 @@
+# docker run --cpus 4 -e ORT_THREADS=2 vision-train-to-serve: one uvicorn worker, inference in its thread pool (model: ONNX fp32, ImageNet-initialized seed 0)
+# client: scripts/load_test.py on the same host, 1000 requests per level, 500 distinct test-split JPEGs sent as raw bodies
+# timing: shared desktop (Ryzen 7 7800X3D, WSL2) with other jobs running
+## concurrency 1
+{
+  "health": {
+    "status": "ok",
+    "model": "model.onnx",
+    "sha256": "1b9f16c3180224d6613e570eb3ccc3a2c6fb805e5afc4899d1123978365e2267",
+    "classes": 10,
+    "load_seconds": 0.326
+  },
+  "requests": 1000,
+  "concurrency": 1,
+  "seconds": 13.97,
+  "throughput_rps": 71.6,
+  "p50_ms": 13.6,
+  "p95_ms": 16.8,
+  "p99_ms": 18.6,
+  "errors": 0,
+  "top1_correct": 966,
+  "top1_accuracy": 0.966
+}
+## concurrency 4
+{
+  "health": {
+    "status": "ok",
+    "model": "model.onnx",
+    "sha256": "1b9f16c3180224d6613e570eb3ccc3a2c6fb805e5afc4899d1123978365e2267",
+    "classes": 10,
+    "load_seconds": 0.326
+  },
+  "requests": 1000,
+  "concurrency": 4,
+  "seconds": 6.18,
+  "throughput_rps": 161.9,
+  "p50_ms": 23.5,
+  "p95_ms": 31.9,
+  "p99_ms": 39.6,
+  "errors": 0,
+  "top1_correct": 966,
+  "top1_accuracy": 0.966
+}
+## concurrency 16
+{
+  "health": {
+    "status": "ok",
+    "model": "model.onnx",
+    "sha256": "1b9f16c3180224d6613e570eb3ccc3a2c6fb805e5afc4899d1123978365e2267",
+    "classes": 10,
+    "load_seconds": 0.326
+  },
+  "requests": 1000,
+  "concurrency": 16,
+  "seconds": 12.69,
+  "throughput_rps": 78.8,
+  "p50_ms": 159.1,
+  "p95_ms": 480.2,
+  "p99_ms": 663.8,
+  "errors": 0,
+  "top1_correct": 966,
+  "top1_accuracy": 0.966
+}
+## docker stats after the run
+vtts cpu=15.41% mem=199.8MiB / 11.68GiB
+## image size
+165 MB

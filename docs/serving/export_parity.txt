@@ -1,0 +1,18 @@
+artifact model.onnx: 42.6 MiB
+artifact model_int8.onnx: 10.8 MiB
+artifact model.tflite: 42.7 MiB
+artifact model_int8.tflite: 10.8 MiB
+
+== clean: 3625 images; reference PyTorch eager fp32 accuracy 96.30%
+keras (same weights)   max_abs_logit_diff=6.91e-06  top1_agree=3625/3625  accuracy=96.30%  (delta +0.00 points)
+onnxruntime fp32       max_abs_logit_diff=5.01e-06  top1_agree=3625/3625  accuracy=96.30%  (delta +0.00 points)
+onnxruntime int8       max_abs_logit_diff=7.17e-01  top1_agree=3610/3625  accuracy=96.41%  (delta +0.11 points)
+tflite fp32            max_abs_logit_diff=9.06e-06  top1_agree=3625/3625  accuracy=96.30%  (delta +0.00 points)
+tflite int8            max_abs_logit_diff=7.80e-01  top1_agree=3600/3625  accuracy=96.30%  (delta +0.00 points)
+
+== 12 corruptions, severity 3: 43500 images; reference PyTorch eager fp32 accuracy 70.02%
+keras (same weights)   max_abs_logit_diff=9.78e-06  top1_agree=43500/43500  accuracy=70.02%  (delta +0.00 points)
+onnxruntime fp32       max_abs_logit_diff=8.82e-06  top1_agree=43500/43500  accuracy=70.02%  (delta +0.00 points)
+onnxruntime int8       max_abs_logit_diff=1.65e+00  top1_agree=42564/43500  accuracy=70.08%  (delta +0.06 points)
+tflite fp32            max_abs_logit_diff=1.86e-05  top1_agree=43500/43500  accuracy=70.02%  (delta +0.00 points)
+tflite int8            max_abs_logit_diff=1.77e+00  top1_agree=42114/43500  accuracy=69.95%  (delta -0.07 points)

@@ -15,6 +15,7 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import anyio
 import numpy as np
 from fastapi import FastAPI, HTTPException, Request
 from starlette.datastructures import UploadFile
@@ -64,6 +65,14 @@ class Model:
 
 
 _model: Model | None = None
+_slots: anyio.CapacityLimiter | None = None
+
+
+def _limiter() -> anyio.CapacityLimiter:
+    global _slots
+    if _slots is None:
+        _slots = anyio.CapacityLimiter(int(os.environ.get("INFER_SLOTS", "2")))
+    return _slots
 
 
 def model() -> Model:
@@ -102,4 +111,8 @@ async def predict(request: Request):
         raise HTTPException(400, "send an image as multipart field 'image' or as the request body")
     if len(raw) > MAX_BYTES:
         raise HTTPException(413, "image larger than 10 MiB")
-    return model().predict(raw)
+    # ONNX Runtime releases the GIL, so inference in worker threads lets one process serve
+    # requests in parallel without blocking the event loop. The limiter caps how many run at
+    # once (INFER_SLOTS x ORT_THREADS should match the CPUs); unbounded, 16 concurrent
+    # requests oversubscribed 4 CPUs and throughput halved (docs/findings/).
+    return await anyio.to_thread.run_sync(model().predict, raw, limiter=_limiter())

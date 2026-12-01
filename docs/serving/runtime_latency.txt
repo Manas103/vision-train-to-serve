@@ -1,0 +1,12 @@
+CPU: x86_64, 12 logical CPUs visible; torch 2.6.0+cpu, onnxruntime 1.23.2, tensorflow 2.18.1
+runtime                threads   p50 ms   p90 ms   p99 ms  batch-32 img/s
+pytorch eager fp32           1    19.11    24.42    29.34              63
+onnxruntime fp32             1    10.84    12.60    17.36              98
+onnxruntime int8             1     8.08    10.93    14.19             123
+tflite fp32                  1    15.48    19.28    24.59              78
+tflite int8                  1     3.82     4.99     6.09             259
+pytorch eager fp32           4    12.40    15.32    17.65             199
+onnxruntime fp32             4     4.41     6.76    13.14             290
+onnxruntime int8             4     4.46     5.81     9.33             261
+tflite fp32                  4     4.27     5.76     9.85             258
+tflite int8                  4     1.30     1.72     3.82             760

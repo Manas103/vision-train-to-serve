@@ -1,0 +1,81 @@
+# docker run --cpus 4 -e WORKERS=2 -e ORT_THREADS=2 vision-train-to-serve (model: ONNX fp32, pretrained seed 0); client on the same host
+# timing: shared desktop (Ryzen 7 7800X3D, WSL2), other jobs running
+## concurrency 1
+{
+  "health": {
+    "status": "ok",
+    "model": "model.onnx",
+    "sha256": "1b9f16c3180224d6613e570eb3ccc3a2c6fb805e5afc4899d1123978365e2267",
+    "classes": 10,
+    "input": [
+      128,
+      128,
+      3
+    ],
+    "load_seconds": 0.468
+  },
+  "requests": 1000,
+  "concurrency": 1,
+  "seconds": 60.33,
+  "throughput_rps": 16.6,
+  "p50_ms": 60.0,
+  "p95_ms": 65.0,
+  "p99_ms": 68.1,
+  "errors": 0,
+  "top1_correct": 966,
+  "top1_accuracy": 0.966
+}
+## concurrency 4
+{
+  "health": {
+    "status": "ok",
+    "model": "model.onnx",
+    "sha256": "1b9f16c3180224d6613e570eb3ccc3a2c6fb805e5afc4899d1123978365e2267",
+    "classes": 10,
+    "input": [
+      128,
+      128,
+      3
+    ],
+    "load_seconds": 0.434
+  },
+  "requests": 1000,
+  "concurrency": 4,
+  "seconds": 15.34,
+  "throughput_rps": 65.2,
+  "p50_ms": 60.2,
+  "p95_ms": 70.0,
+  "p99_ms": 78.9,
+  "errors": 0,
+  "top1_correct": 966,
+  "top1_accuracy": 0.966
+}
+## concurrency 16
+{
+  "health": {
+    "status": "ok",
+    "model": "model.onnx",
+    "sha256": "1b9f16c3180224d6613e570eb3ccc3a2c6fb805e5afc4899d1123978365e2267",
+    "classes": 10,
+    "input": [
+      128,
+      128,
+      3
+    ],
+    "load_seconds": 0.434
+  },
+  "requests": 1000,
+  "concurrency": 16,
+  "seconds": 12.67,
+  "throughput_rps": 78.9,
+  "p50_ms": 159.2,
+  "p95_ms": 461.9,
+  "p99_ms": 608.0,
+  "errors": 0,
+  "top1_correct": 966,
+  "top1_accuracy": 0.966
+}
+## docker stats after the run
+vtts cpu=0.37% mem=410.6MiB / 11.68GiB
+## image size
+165 MB

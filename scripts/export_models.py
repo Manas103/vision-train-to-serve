@@ -54,16 +54,20 @@ def main():
         y = cache.val_y[test_idx]
         sets = {"clean": np.load(Path(a.data) / "corrupt" / "clean_test.npy")}
         from vtts.corruptions import CORRUPTIONS
-        corr = [np.load(Path(a.data) / "corrupt" / f"{c}_s3_test.npy") for c in CORRUPTIONS]
-        sets["12 corruptions, severity 3"] = np.concatenate(corr)
+        sets["12 corruptions, severity 3"] = np.concatenate(
+            [np.load(Path(a.data) / "corrupt" / f"{c}_s3_test.npy") for c in CORRUPTIONS])
         ys = {"clean": y, "12 corruptions, severity 3": np.tile(y, len(CORRUPTIONS))}
 
         torch_runner = export.TorchRunner(load_checkpoint(a.ckpt))
         km = export.keras_from_torch_state(export.torch_state_numpy(a.ckpt))
 
-        class KerasRunner:
-            def logits(self, x):
-                return km.predict(export.nhwc(x), batch_size=250, verbose=0)
+        import tensorflow as tf
+
+        keras_fn = tf.function(lambda t: km(t, training=False))
+
+        class KerasRunner:  # a tf.function, not model.predict: predict builds a new input
+            def logits(self, x):  # pipeline per call, and its memory grew past 7 GB here
+                return keras_fn(export.nhwc(x)).numpy()
 
         runners = {
             "keras (same weights)": KerasRunner(),

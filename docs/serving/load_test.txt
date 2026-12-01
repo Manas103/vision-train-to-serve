@@ -1,0 +1,91 @@
+# docker run --cpus 4 -e ORT_THREADS=2 -e INFER_SLOTS=2 vision-train-to-serve: one uvicorn worker, at most 2 inferences at a time in worker threads (model: ONNX fp32, ImageNet-initialized seed 0)
+# client: scripts/load_test.py on the same host, 1000 requests per level over 4 client processes (1 at concurrency 1), 500 distinct test-split JPEGs sent as raw bodies
+# timing: shared desktop (Ryzen 7 7800X3D, WSL2) with other jobs running
+## concurrency 1
+{
+  "health": {
+    "status": "ok",
+    "model": "model.onnx",
+    "sha256": "1b9f16c3180224d6613e570eb3ccc3a2c6fb805e5afc4899d1123978365e2267",
+    "classes": 10,
+    "load_seconds": 0.29
+  },
+  "requests": 1000,
+  "concurrency": 1,
+  "client_processes": 1,
+  "seconds": 15.37,
+  "throughput_rps": 65.1,
+  "p50_ms": 14.6,
+  "p95_ms": 20.4,
+  "p99_ms": 24.7,
+  "errors": 0,
+  "top1_correct": 966,
+  "top1_accuracy": 0.966
+}
+## concurrency 4
+{
+  "health": {
+    "status": "ok",
+    "model": "model.onnx",
+    "sha256": "1b9f16c3180224d6613e570eb3ccc3a2c6fb805e5afc4899d1123978365e2267",
+    "classes": 10,
+    "load_seconds": 0.29
+  },
+  "requests": 1000,
+  "concurrency": 4,
+  "client_processes": 4,
+  "seconds": 5.9,
+  "throughput_rps": 169.4,
+  "p50_ms": 23.1,
+  "p95_ms": 29.6,
+  "p99_ms": 34.6,
+  "errors": 0,
+  "top1_correct": 966,
+  "top1_accuracy": 0.966
+}
+## concurrency 16
+{
+  "health": {
+    "status": "ok",
+    "model": "model.onnx",
+    "sha256": "1b9f16c3180224d6613e570eb3ccc3a2c6fb805e5afc4899d1123978365e2267",
+    "classes": 10,
+    "load_seconds": 0.29
+  },
+  "requests": 1000,
+  "concurrency": 16,
+  "client_processes": 4,
+  "seconds": 5.95,
+  "throughput_rps": 167.9,
+  "p50_ms": 94.1,
+  "p95_ms": 109.5,
+  "p99_ms": 112.9,
+  "errors": 0,
+  "top1_correct": 966,
+  "top1_accuracy": 0.966
+}
+## concurrency 32
+{
+  "health": {
+    "status": "ok",
+    "model": "model.onnx",
+    "sha256": "1b9f16c3180224d6613e570eb3ccc3a2c6fb805e5afc4899d1123978365e2267",
+    "classes": 10,
+    "load_seconds": 0.29
+  },
+  "requests": 1000,
+  "concurrency": 32,
+  "client_processes": 4,
+  "seconds": 6.01,
+  "throughput_rps": 166.4,
+  "p50_ms": 187.0,
+  "p95_ms": 219.0,
+  "p99_ms": 237.0,
+  "errors": 0,
+  "top1_correct": 966,
+  "top1_accuracy": 0.966
+}
+## docker stats after the run
+vtts cpu=0.11% mem=173MiB / 11.68GiB
+## image size
+165 MB

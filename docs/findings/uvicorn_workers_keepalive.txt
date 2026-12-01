@@ -1,0 +1,10 @@
+# same image (vision-train-to-serve, ONNX fp32), docker --cpus 4, ORT_THREADS=2; only the uvicorn worker count differs
+# 8081: WORKERS=1, 8082: WORKERS=2. 40 requests each, first 5 dropped; median client round trip
+http://localhost:8081 GET  keep-alive     p50    0.8 ms
+http://localhost:8081 GET  new connection p50    1.1 ms
+http://localhost:8081 POST keep-alive     p50    8.4 ms, server-side inference p50 7.4 ms
+http://localhost:8081 POST new connection p50    8.6 ms, server-side inference p50 7.2 ms
+http://localhost:8082 GET  keep-alive     p50   45.3 ms
+http://localhost:8082 GET  new connection p50    1.2 ms
+http://localhost:8082 POST keep-alive     p50   54.3 ms, server-side inference p50 8.8 ms
+http://localhost:8082 POST new connection p50    9.0 ms, server-side inference p50 7.6 ms

@@ -9,6 +9,7 @@ them, so the serving image only needs onnxruntime.
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import numpy as np
@@ -126,7 +127,7 @@ class TfliteRunner:
             from ai_edge_litert.interpreter import Interpreter
         except ImportError:
             from tensorflow.lite.python.interpreter import Interpreter
-        self.it = Interpreter(model_path=str(path), num_threads=threads or None)
+        self.it = Interpreter(model_path=str(path), num_threads=threads or os.cpu_count())
         self.inp = self.it.get_input_details()[0]
         self.out = self.it.get_output_details()[0]
         self.batch = None
