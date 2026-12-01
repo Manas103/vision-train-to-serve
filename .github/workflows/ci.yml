@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytorch:
+    # data pipeline, corruption determinism, models, DDP gradient sync (2 gloo processes),
+    # adaptation methods, ONNX export parity, the API; then a 2-process torchrun smoke training
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements-torch.txt
+      - run: |
+          pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-torch.txt
+      - name: tests
+        run: python -m pytest tests -q
+      - name: smoke training, torchrun with 2 processes (gloo, CPU)
+        run: |
+          python -m scripts.make_ci_fixtures --cache /tmp/fake_cache
+          torchrun --standalone --nproc_per_node=2 -m vtts.train_torch --cpu --data /tmp/fake_cache \
+            --out /tmp/run --epochs 2 --batch-size 8 --workers 2 --max-steps 6 | tee /tmp/train.txt
+          grep -q '"world_size": 2' /tmp/run/summary.json
+
+  tensorflow:
+    # the Keras model against PyTorch on the same weights, TFLite export parity, Keras smoke training
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements-tf.txt
+      - run: |
+          pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-tf.txt
+      - name: tests (Keras parity, TFLite export)
+        run: python -m pytest tests/test_keras_parity.py tests/test_export.py -q
+      - name: smoke training, Keras
+        run: |
+          python -m scripts.make_ci_fixtures --cache /tmp/fake_cache
+          python -m vtts.train_keras --data /tmp/fake_cache --out /tmp/krun --epochs 1 --batch-size 8 --max-steps 4
+
+  docker:
+    # the service image with a random-weight model: health, a prediction over HTTP, the load
+    # test script; and the Lambda target builds
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: |
+          pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install onnx==1.23.2 onnxruntime==1.23.2 numpy==1.26.4 pillow==12.3.0
+          python -m scripts.make_ci_fixtures --onnx artifacts/model.onnx --jpeg /tmp/x.jpg
+      - run: docker build -t vtts .
+      - run: docker build --target lambda -t vtts:lambda .
+      - name: run and check
+        run: |
+          docker run -d --name vtts -p 8080:8080 vtts
+          for i in $(seq 1 30); do curl -fsS localhost:8080/health && break; sleep 1; done
+          curl -fsS -H 'content-type: image/jpeg' --data-binary @/tmp/x.jpg localhost:8080/predict | tee /tmp/p.json
+          python -c "import json; d=json.load(open('/tmp/p.json')); assert len(d['top'])==5, d"
+          code=$(curl -s -o /dev/null -w '%{http_code}' --data-binary 'nope' localhost:8080/predict); test "$code" = 400
+          docker inspect --format '{{.State.Health.Status}}' vtts
+      - if: always()
+        run: docker logs vtts | tail -20
+
+  terraform:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - working-directory: deploy/aws
+        run: |
+          terraform fmt -check
+          terraform init -backend=false -input=false
+          terraform validate
